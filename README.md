@@ -16,6 +16,7 @@ of truth; the files are symlinked into `~/.claude/` so Claude Code picks them up
 ├── review/        # /review
 ├── pr/            # /pr
 ├── ship/          # /ship
+├── story/         # /story  (wraps the shortcut-story-drafter agent)
 └── gsd/           # the get-shit-done command suite
 ```
 
