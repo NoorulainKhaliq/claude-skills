@@ -8,7 +8,8 @@ of truth; the files are symlinked into `~/.claude/` so Claude Code picks them up
 ```
 .
 ├── agents/        # custom subagents (one markdown file each)
-│   └── pr-reviewer.md
+│   ├── pr-reviewer.md
+│   └── shortcut-story-drafter.md
 ├── execute/       # /execute
 ├── plan/          # /plan
 ├── prep/          # /prep
@@ -55,6 +56,16 @@ verdict.
 - It only posts comments to GitHub when explicitly asked.
 
 Invoke it directly, or let `/review` call it as part of the pre-PR checks.
+
+## shortcut-story-drafter agent
+
+Turns a conversation, bug analysis, or code diff into a well-formed Shortcut story —
+title, type, structured description, acceptance criteria, and placement in the right
+epic/team via the Shortcut MCP.
+
+- **Drafts by default** — returns the full story for review without touching Shortcut.
+- Only **creates** the story when explicitly told to file it, and searches for
+  duplicates first.
 
 ## Setup on a new machine
 
