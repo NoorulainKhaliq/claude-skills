@@ -59,3 +59,11 @@ On user approval:
 - PR: <PR URL>
 - Ticket: moved to Review
 ```
+
+### 6 — Post-merge
+
+When the PR is **merged**, move the Shortcut ticket to **Ready for Deploy** — not Completed. Completed is reserved for when the change is actually deployed/live on the target env.
+
+`workflow_state_id` for **Ready for Deploy = 500022267** (Product & Engineering workflow, the same one In Development / Ready for Review belong to). If the story is on a different team, look up its own workflow's "Ready for Deploy" state (Logistics = `500002548`, Mobile = `500009845`) — the name is identical, the ID differs.
+
+Lifecycle: PR opened → Ready for Review → **merged → Ready for Deploy** → live → Completed.
