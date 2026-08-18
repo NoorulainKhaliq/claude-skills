@@ -43,16 +43,40 @@ If all changes belong in one commit, that's fine. If the work has distinct steps
 
 **Show proposed commit(s) to the user and wait for approval before committing.**
 
-### 4 — Draft PR Description
+### 4 — Assess Deployment Risk
+
+**Every PR gets this assessment.** The standing goal is a PR that is **mergeable independently
+without breaking FE or BE**. Do this before drafting the description — the answer belongs in it.
+
+Migrations run automatically on merge. Do **not** write caveats about migration-vs-code deploy
+ordering; that is handled. The question is what breaks the moment this lands.
+
+Work through:
+
+- **What breaks on merge, if anything?** Check the actual diff, don't assume.
+- **Does the GraphQL schema change?** If yes it is FE-coupled — a new enum value, union member,
+  or required field breaks FE codegen builds as soon as it is live, feature flag or not.
+- **Does an existing code path change behaviour?** New validations and callbacks are only inert if
+  nothing writes the columns they guard. Verify rather than assert.
+- **Name collisions** for new scopes, enums and methods.
+- **Migration safety** — reversible, and no table rewrite or long lock on a large table.
+
+If the PR genuinely cannot stand alone, that is fine — **coordinate the release, don't merge blind.**
+State the order explicitly. The usual shape: FE would break on a schema change, so merge BE first,
+regenerate the schema, then merge FE straight after.
+
+### 5 — Draft PR Description
 
 Write a freeform PR description covering:
 
 - **What** this PR does (summary)
 - **Changes** made (key details)
+- **Deployment risk** — what breaks on merge, and any required release coordination. Say "merges
+  independently, nothing reads or writes this yet" when that is the honest answer.
 - **Testing** notes (how to verify)
 - Shortcut ticket link if available
 
-### 5 — Show Draft
+### 6 — Show Draft
 
 Present the full draft to the user:
 
