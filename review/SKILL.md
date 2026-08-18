@@ -1,19 +1,36 @@
 # Review
 
-Self-review all changed code, run linter, and run the full test suite. Everything must pass before moving to `/pr`.
+Review changed code. Which steps apply depends on **what is being reviewed**:
+
+- **A GitHub PR** — when a PR link is provided or a PR number is referenced. Review the **diff on GitHub** (`gh pr diff <n>`). This is someone else's change; the goal is review feedback, not a local build. **Do NOT clone or check out the PR**, and **do NOT run the linter or tests locally** (CI does that on the PR). Skip steps 3–4. Anchor every finding to the file + line as it appears in the PR diff (use the PR head SHA, not a locally-edited copy — local edits shift line numbers). **Never post comments to GitHub directly** — always present each finding as a suggestion with the exact file + line number for the user to add the comment themselves.
+- **The local project** — when no PR is referenced. Review the working tree of the project the skill is invoked in, then run the linter (step 3) and full test suite (step 4). Everything must pass before moving to `/pr`.
+
+## Discussion protocol
+
+Read `~/.claude/commands/DISCUSSION-PROTOCOL.md` and follow it whenever raising decisions,
+ambiguities, or problems with the user. One issue at a time — never a list.
 
 ## Delegate the code review to the pr-reviewer agent
 
 For the code-review portion (step 2 below), delegate to the **`pr-reviewer`** subagent via the Agent tool instead of reviewing inline:
 
-- If the user passed a GitHub PR number or URL, hand it to the agent to review that PR.
+- If the user passed a GitHub PR number or URL, hand it to the agent to review that PR **from the GitHub diff (no clone)**.
 - Otherwise, invoke the agent with no PR reference so it reviews the current local branch diff.
 
-Use the agent's findings as the basis for step 2 — fix 🔴 blocking issues automatically, present 🟡/🔵 findings to the user. Then continue with the linter and test steps yourself.
+Use the agent's findings as the basis for step 2. For local-project reviews, fix 🔴 blocking issues automatically, then work through the remaining 🟡/🔵 findings with the user **one at a time** per the Review Findings rule in step 2, and continue with the linter and test steps once they're resolved. For PR reviews, surface findings as review feedback (don't edit the author's code) — again one at a time — and stop after step 2. The pr-reviewer agent must **never post comments to the PR** — findings come back to the user with file + line anchors only.
 
 ## Steps
 
 ### 1 — Gather Changes
+
+**PR review** (PR link/# given) — pull the diff from GitHub, don't clone:
+
+```bash
+gh pr diff <number>
+gh pr view <number>
+```
+
+**Local project review** (no PR given):
 
 ```bash
 git diff
@@ -36,9 +53,33 @@ Go through every changed file and evaluate:
 - [ ] **Tests** — Are new/changed behaviors covered by tests?
 
 If critical issues are found, **fix them automatically** and show what was fixed.
-If only suggestions, present them and ask if the user wants them addressed.
+Everything else goes through the one-at-a-time rule below — never a batched list.
+
+#### Review Findings
+
+When a review discovers multiple problems:
+
+Do not present all findings at once.
+
+Rank findings internally by severity and dependency.
+
+Discuss the highest-priority finding first.
+
+Fully determine:
+- whether it is actually a defect
+- expected behavior
+- required fix
+- impact on tickets/plan/tests
+
+before presenting the next finding.
+
+After resolving it, say:
+
+"This issue is resolved. I have additional review findings. Ready for the next one?"
 
 ### 3 — Run Linter
+
+**Skip this step for PR reviews** — don't build the author's branch locally; CI lints the PR. Linter and tests run only for local-project reviews.
 
 Run whatever linter the repo uses. Check `package.json`, `Gemfile`, `Makefile`, etc. to find the right command.
 
@@ -51,7 +92,7 @@ Fix any linting issues automatically.
 
 ### 4 — Run Tests
 
-Run the full test suite for the repo.
+**Skip this step for PR reviews** (see step 3). For local-project reviews, run the full test suite for the repo.
 
 Examples:
 - `npm test`
@@ -76,11 +117,13 @@ If tests fail:
 ### Code Review
 - <issues found and fixed, or "clean">
 
-### Linter
+### Linter        (local-project reviews only)
 - <passed / issues fixed>
 
-### Tests
+### Tests         (local-project reviews only)
 - <all passed / failures and fixes>
 ```
 
-Only suggest running `/pr` when everything is green.
+For **PR reviews**, drop the Linter/Tests sections. This report is a recap of findings already worked through one at a time in step 2 — not the first time the user sees them. Give each its severity (🔴/🟡/🔵) and exact file + line anchor so the user can add the comment themselves. Never post to GitHub directly. Don't suggest `/pr`.
+
+For **local-project reviews**, only suggest running `/pr` when everything is green.
