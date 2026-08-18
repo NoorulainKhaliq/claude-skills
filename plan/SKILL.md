@@ -2,6 +2,11 @@
 
 Analyze a Shortcut ticket and create a phased implementation plan. No code is written — this is purely planning.
 
+## Discussion protocol
+
+Read `~/.claude/commands/DISCUSSION-PROTOCOL.md` and follow it whenever raising decisions,
+ambiguities, or problems with the user. One issue at a time — never a list.
+
 ## Input
 
 $ARGUMENTS
@@ -41,7 +46,20 @@ Do NOT proceed until the user signals they have a clear picture.
 - Identify shared utilities, types, or components to reuse
 - Note any tests that cover the area being changed
 
-### 5 — Create the Plan
+### 5 — Regression Analysis
+
+Before implementation, identify existing behavior that intersects with the proposed change.
+
+For every modified component, service, API, schema, or shared utility:
+
+- identify current callers/consumers
+- identify behaviors they rely upon
+- determine whether the proposed change alters those behaviors
+- identify regression tests that should protect them
+
+A plan is incomplete if it describes only the new behavior without describing relevant existing behavior that must remain unchanged.
+
+### 6 — Create the Plan
 
 Enter plan mode and produce a structured, phased plan:
 
@@ -66,6 +84,10 @@ Which repo and key areas of the codebase.
 
 ...
 
+## Regression Surface
+- Existing callers/consumers touched, the behavior they rely on, and how it stays intact
+- Regression tests that must cover it
+
 ## Edge Cases & Risks
 - Things that could go wrong or need special handling
 
@@ -79,7 +101,7 @@ Which repo and key areas of the codebase.
 For a single ticket, phases are logical chunks of work.
 For an epic, phases can map to individual tickets or meaningful milestones.
 
-### 6 — Wait for Approval
+### 7 — Wait for Approval
 
 Present the plan. Do NOT proceed until the user approves or adjusts it.
 
