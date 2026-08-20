@@ -10,14 +10,22 @@ Review changed code. Which steps apply depends on **what is being reviewed**:
 Read `~/.claude/commands/DISCUSSION-PROTOCOL.md` and follow it whenever raising decisions,
 ambiguities, or problems with the user. One issue at a time — never a list.
 
-## Delegate the code review to the pr-reviewer agent
+## Run both reviewers
 
-For the code-review portion (step 2 below), delegate to the **`pr-reviewer`** subagent via the Agent tool instead of reviewing inline:
+`/review` owns the review gate. Nothing downstream re-runs it — `/pr` assumes this already happened,
+so both reviewers must run here, before any commits exist.
+
+For the code-review portion (step 2 below), run **both** of these instead of reviewing inline:
+
+1. the **`pi-code-review`** skill — the team review standard
+2. the **`pr-reviewer`** subagent via the Agent tool
+
+Run them on the exact code that will go up. If the branch is behind its base, merge the base in first.
 
 - If the user passed a GitHub PR number or URL, hand it to the agent to review that PR **from the GitHub diff (no clone)**.
 - Otherwise, invoke the agent with no PR reference so it reviews the current local branch diff.
 
-Use the agent's findings as the basis for step 2. For local-project reviews, fix 🔴 blocking issues automatically, then work through the remaining 🟡/🔵 findings with the user **one at a time** per the Review Findings rule in step 2, and continue with the linter and test steps once they're resolved. For PR reviews, surface findings as review feedback (don't edit the author's code) — again one at a time — and stop after step 2. The pr-reviewer agent must **never post comments to the PR** — findings come back to the user with file + line anchors only.
+Merge both reviewers' findings, deduplicating anything they both caught, and use that as the basis for step 2. For local-project reviews, fix 🔴 blocking issues automatically, then work through the remaining 🟡/🔵 findings with the user **one at a time** per the Review Findings rule in step 2, and continue with the linter and test steps once they're resolved. For PR reviews, surface findings as review feedback (don't edit the author's code) — again one at a time — and stop after step 2. The reviewers must **never post comments to the PR** — findings come back to the user with file + line anchors only.
 
 ## Steps
 

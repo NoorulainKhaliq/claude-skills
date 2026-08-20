@@ -2,6 +2,11 @@
 
 Create commits and draft a PR description. No pushing — that's `/ship`.
 
+**Do not run a code review here.** `/review` owns the review gate and runs both the `pi-code-review`
+skill and the `pr-reviewer` agent before any commits exist. If `/review` has not been run on this
+change, stop and run it first rather than reviewing inline — findings belong in the original commits,
+not in trailing "fix review finding" commits.
+
 ## Steps
 
 ### 1 — Sync with Remote
