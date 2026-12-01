@@ -46,7 +46,7 @@ Requires `jq`.
 Claude Code on the web runs each session in a fresh Ubuntu sandbox that already has Ruby, Node and PostgreSQL. In the environment's setup script:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/NoorulainKhaliq/claude-skills/main/cloud/dotnet.sh | bash
+curl -fsSL https://raw.githubusercontent.com/NoorulainKhaliq/claude-skills/master/cloud/dotnet.sh | bash
 ```
 
 PostgreSQL isn't kept running between sessions, so `cloud/postgres.sh` belongs in a project's SessionStart hook.
