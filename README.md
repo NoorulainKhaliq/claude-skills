@@ -1,77 +1,52 @@
 # claude-skills
 
-Personal Claude Code skills (slash commands) and subagents. This repo is the source
-of truth; the files are symlinked into `~/.claude/` so Claude Code picks them up.
-
-## Layout
+My Claude Code setup: a small, enforced workflow for building software with AI.
 
 ```
-.
-├── agents/        # custom subagents (one markdown file each)
-│   ├── pr-reviewer.md
-│   └── shortcut-story-drafter.md
-├── execute/       # /execute
-├── plan/          # /plan
-├── prep/          # /prep
-├── review/        # /review
-├── pr/            # /pr
-├── ship/          # /ship
-├── story/         # /story  (wraps the shortcut-story-drafter agent)
-└── gsd/           # the get-shit-done command suite
+/plan  →  I approve  →  /build  →  /review  →  /pr
 ```
 
-Each skill folder holds a `SKILL.md`. Agents are single markdown files with YAML
-frontmatter (`name`, `description`, `tools`) and a system prompt body.
+## Ideas behind it
 
-## How it's wired
+- **Plan before code, enforced.** `/plan` writes `PLAN.md` and has it attacked by a critic agent. A hook blocks code edits until I approve the plan.
+- **The plan is the memory.** Any new session continues from `PLAN.md`, not from chat history.
+- **Research once.** `repo-researcher` maps each repo (entry points, closest example, test patterns) into the plan's Context map, and every later step reads that instead of exploring again.
+- **Independent, read-only reviewers at each stage.** `plan-critic` attacks the plan before code. `correctness-reviewer` checks every plan step and edge case has code and a test. `diff-reviewer` reads the diff *before* the plan so it doesn't inherit its assumptions. `fix-reviewer` checks each round of fixes, where new bugs usually come from.
+- **Review until clean.** `/review` loops with fresh reviewers until they all pass, up to 3 rounds, with a stop-loss that sends a bad plan back to `/plan`.
+- **A feedback loop.** Every finding is logged to `LESSONS.md` with the layer that should have caught it; repeat lessons are promoted to `HUNT-LIST.md`, the checklist every reviewer walks.
+- **Guardrails as code, with tests.** Hooks block destructive git commands, commits to `main`, and anything that looks like a secret. `test/hooks.test.sh` proves they do.
+- **Sandboxed by default.** Shell commands run in the Claude Code sandbox with a network allowlist; pushes and PRs always ask first.
 
-Claude Code reads skills from `~/.claude/commands` and agents from `~/.claude/agents`.
-Both are symlinked back to this repo so edits here are picked up live and stay versioned:
+## What's here
+
+| Path | What it is |
+|---|---|
+| `skills/` | `plan`, `build`, `review`, `pr` |
+| `agents/` | `repo-researcher`, `plan-critic`, `correctness-reviewer`, `diff-reviewer`, `fix-reviewer` (all read-only) |
+| `HUNT-LIST.md` | The failure modes every reviewer checks (15 at most) |
+| `hooks/` | `plan-guard`, `git-guard`, `secret-guard`, and `readonly-guard` (attached to every agent, so reviewers can't change what they review) |
+| `settings.reference.json` | Sandbox, permissions and hook wiring |
+| `CLAUDE.md` | The rules every session follows |
+| `LESSONS.md` | What reviews have taught the workflow |
+| `cloud/` | Setup scripts for Claude Code on the web |
+| `test/` | Tests for the hooks |
+
+## Install
 
 ```bash
-# commands directory points at this repo
-ln -s "$PWD" ~/.claude/commands
-
-# individual agent symlinked into the agents directory
-ln -s "$PWD/agents/pr-reviewer.md" ~/.claude/agents/pr-reviewer.md
+bash install.sh           # dry run: shows what would change
+bash install.sh --apply   # links everything into ~/.claude, backing up what it replaces
+bash test/hooks.test.sh   # check the guards
 ```
 
-## Core workflow
+Requires `jq`.
 
-A change moves through these skills in order:
+## Cloud environments
 
-1. **`/review`** — self-review the diff, run the linter, run the full test suite.
-   Everything must pass before moving on. The code-review step is delegated to the
-   `pr-reviewer` agent.
-2. **`/pr`** — create story-telling commits and draft a PR description (no push).
-3. **`/ship`** — push the branch and open the PR.
-
-## pr-reviewer agent
-
-Reviews code for correctness, edge cases, security, and consistency, then returns a
-structured report with findings graded blocking / should-fix / nit and an overall
-verdict.
-
-- Pass a **GitHub PR number or URL** → it pulls the diff with `gh` and reviews that PR.
-- Pass **nothing** → it reviews the current local branch diff against the base branch.
-- It only posts comments to GitHub when explicitly asked.
-
-Invoke it directly, or let `/review` call it as part of the pre-PR checks.
-
-## shortcut-story-drafter agent
-
-Turns a conversation, bug analysis, or code diff into a well-formed Shortcut story —
-title, type, structured description, acceptance criteria, and placement in the right
-epic/team via the Shortcut MCP.
-
-- **Drafts by default** — returns the full story for review without touching Shortcut.
-- Only **creates** the story when explicitly told to file it, and searches for
-  duplicates first.
-
-## Setup on a new machine
+Claude Code on the web runs each session in a fresh Ubuntu sandbox that already has Ruby, Node and PostgreSQL. In the environment's setup script:
 
 ```bash
-git clone https://github.com/NoorulainKhaliq/claude-skills.git ~/Desktop/skills
-ln -s ~/Desktop/skills ~/.claude/commands
-ln -s ~/Desktop/skills/agents/pr-reviewer.md ~/.claude/agents/pr-reviewer.md
+curl -fsSL https://raw.githubusercontent.com/NoorulainKhaliq/claude-skills/main/cloud/dotnet.sh | bash
 ```
+
+PostgreSQL isn't kept running between sessions, so `cloud/postgres.sh` belongs in a project's SessionStart hook.
