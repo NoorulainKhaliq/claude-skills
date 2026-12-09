@@ -23,12 +23,12 @@ My Claude Code setup: a small, enforced workflow for building software with AI.
 | Path | What it is |
 |---|---|
 | `skills/` | `plan`, `build`, `review`, `pr` |
-| `agents/` | `repo-researcher`, `plan-critic`, `correctness-reviewer`, `diff-reviewer`, `fix-reviewer` (all read-only) |
+| `agents/` | `repo-researcher`, `plan-critic`, `step-reviewer` (risky `/build` steps only, before they're committed), `correctness-reviewer`, `diff-reviewer`, `fix-reviewer` (all read-only) |
 | `HUNT-LIST.md` | The failure modes every reviewer checks (15 at most) |
 | `hooks/` | `plan-guard`, `git-guard`, `secret-guard`, and `readonly-guard` (attached to every agent, so reviewers can't change what they review) |
 | `settings.reference.json` | Sandbox, permissions and hook wiring |
 | `CLAUDE.md` | The rules every session follows. It imports `~/.claude/CLAUDE.private.md` (not in this repo) for personal or employer-specific rules, so the repo stays organization-agnostic |
-| `LESSONS.md` | What reviews have taught the workflow |
+| `LESSONS.template.md` | Starting point for `~/.claude/LESSONS.md`, where reviews log what they taught the workflow. Install copies it once; the real file is private and never committed |
 | `cloud/` | Setup scripts for Claude Code on the web |
 | `test/` | Tests for the hooks |
 

@@ -39,8 +39,16 @@ for d in "$repo"/skills/*/; do link "skills/$(basename "$d")" "skills/$(basename
 for f in "$repo"/agents/*.md; do link "agents/$(basename "$f")" "agents/$(basename "$f")"; done
 for f in "$repo"/hooks/*.sh; do link "hooks/$(basename "$f")" "hooks/$(basename "$f")"; done
 link CLAUDE.md CLAUDE.md
-link LESSONS.md LESSONS.md
 link HUNT-LIST.md HUNT-LIST.md
+
+# LESSONS.md is personal: copied once from the template, never linked, so it stays out of the repo.
+if [ -e "$dest/LESSONS.md" ] && [ ! -L "$dest/LESSONS.md" ]; then
+  echo "ok       LESSONS.md (private, left as is)"
+else
+  echo "add      LESSONS.md (private copy of LESSONS.template.md)"
+  [ -L "$dest/LESSONS.md" ] && run mkdir -p "$backup" && run mv "$dest/LESSONS.md" "$backup/LESSONS.md"
+  run cp "$repo/LESSONS.template.md" "$dest/LESSONS.md"
+fi
 
 # settings.json is copied, not linked: Claude Code rewrites it (e.g. "don't ask again").
 if [ -f "$dest/settings.json" ] && cmp -s "$repo/settings.reference.json" "$dest/settings.json"; then
