@@ -2,7 +2,7 @@
   "model": "opus",
   "sandbox": {
     "enabled": true,
-    "allowUnsandboxedCommands": false,
+    "allowUnsandboxedCommands": true,
     "failIfUnavailable": true,
     "network": {
       "allowedDomains": [
@@ -22,11 +22,16 @@
   },
   "permissions": {
     "ask": [
+      "Bash(dangerouslyDisableSandbox:true)",
       "Bash(git push *)",
       "Bash(gh pr create *)",
       "Bash(gh pr merge *)",
       "Bash(gh pr comment *)",
       "Bash(gh issue comment *)",
+      "Bash(rm *)",
+      "Bash(rmdir *)",
+      "Bash(trash *)",
+      "Bash(find * -delete*)",
       "Edit(~/Desktop/code/claude-skills/**)"
     ],
     "deny": [
