@@ -32,6 +32,9 @@ trap 'rm -rf "$tmp"' EXIT
 # --- git-guard --------------------------------------------------------------
 expect 2 git-guard.sh "force push"            "$(bash_call 'git push --force origin feat')"
 expect 2 git-guard.sh "short force push"      "$(bash_call 'git push -f origin feat')"
+expect 2 git-guard.sh "force push with +"      "$(bash_call 'git push origin +feat')"
+expect 2 git-guard.sh "force push +HEAD:feat"  "$(bash_call 'git push origin +HEAD:feat')"
+expect 2 git-guard.sh "push to master"         "$(bash_call 'git push origin master')"
 expect 2 git-guard.sh "reset --hard"          "$(bash_call 'git reset --hard HEAD~1')"
 expect 2 git-guard.sh "clean -fd"             "$(bash_call 'git clean -fd')"
 expect 2 git-guard.sh "branch -D"             "$(bash_call 'git branch -D old')"
@@ -45,9 +48,16 @@ git -C "$tmp" init -q -b main
 expect 2 git-guard.sh "commit on main"        "$(bash_call 'git commit -m x' "$tmp")"
 expect 2 git-guard.sh "git -C into main"      "$(bash_call "git -C $tmp commit -m x" /)"
 expect 2 git-guard.sh "relative git -C, main" "$(bash_call "git -C $(basename "$tmp") commit -m x" "$(dirname "$tmp")")"
+expect 2 git-guard.sh "bare push on main"     "$(bash_call 'git push' "$tmp")"
+expect 2 git-guard.sh "push HEAD on main"     "$(bash_call 'git push origin HEAD' "$tmp")"
+expect 2 git-guard.sh "git -C push on main"   "$(bash_call "git -C $tmp push" /)"
+git -C "$tmp" switch -q -c master
+expect 2 git-guard.sh "bare push on master"   "$(bash_call 'git push' "$tmp")"
 git -C "$tmp" switch -q -c feat
 expect 0 git-guard.sh "commit on a branch"    "$(bash_call 'git commit -m x' "$tmp")"
 expect 0 git-guard.sh "git -C into a branch"  "$(bash_call "git -C $tmp commit -m x" /)"
+expect 0 git-guard.sh "bare push on a branch" "$(bash_call 'git push' "$tmp")"
+expect 0 git-guard.sh "push -u on a branch"   "$(bash_call 'git push -u origin feat' "$tmp")"
 
 # --- plan-guard -------------------------------------------------------------
 expect 0 plan-guard.sh "outside a git repo"     "$(write_call /tmp/not-a-repo-$$/a.rb)"
