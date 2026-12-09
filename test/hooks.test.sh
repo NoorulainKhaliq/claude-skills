@@ -22,6 +22,7 @@ expect() { # expect <want-exit> <hook> <description> <json>
 
 bash_call() { jq -cn --arg c "$1" --arg d "${2:-/tmp}" '{tool_name:"Bash", cwd:$d, tool_input:{command:$c}}'; }
 write_call() { jq -cn --arg f "$1" --arg c "${2:-x}" '{tool_name:"Write", tool_input:{file_path:$f, content:$c}}'; }
+notebook_call() { jq -cn --arg f "$1" --arg c "$2" '{tool_name:"NotebookEdit", tool_input:{notebook_path:$f, new_source:$c}}'; }
 
 # Abort if there's no scratch dir: with an empty $tmp the git setup below would
 # run against whatever repo the tests were started from.
@@ -42,8 +43,11 @@ expect 0 git-guard.sh "not git"               "$(bash_call 'ls -la')"
 
 git -C "$tmp" init -q -b main
 expect 2 git-guard.sh "commit on main"        "$(bash_call 'git commit -m x' "$tmp")"
+expect 2 git-guard.sh "git -C into main"      "$(bash_call "git -C $tmp commit -m x" /)"
+expect 2 git-guard.sh "relative git -C, main" "$(bash_call "git -C $(basename "$tmp") commit -m x" "$(dirname "$tmp")")"
 git -C "$tmp" switch -q -c feat
 expect 0 git-guard.sh "commit on a branch"    "$(bash_call 'git commit -m x' "$tmp")"
+expect 0 git-guard.sh "git -C into a branch"  "$(bash_call "git -C $tmp commit -m x" /)"
 
 # --- plan-guard -------------------------------------------------------------
 expect 0 plan-guard.sh "outside a git repo"     "$(write_call /tmp/not-a-repo-$$/a.rb)"
@@ -62,6 +66,8 @@ expect 2 secret-guard.sh "GitHub token"       "$(bash_call "export T=ghp_$(print
 expect 2 secret-guard.sh "private key"        "$(write_call "$tmp/k" '-----BEGIN RSA PRIVATE KEY-----')"
 expect 0 secret-guard.sh "env var reference"  "$(write_call "$tmp/a.rb" 'key = ENV.fetch("AWS_KEY")')"
 expect 0 secret-guard.sh "ordinary command"   "$(bash_call 'bundle exec rspec')"
+expect 2 secret-guard.sh "notebook cell"      "$(notebook_call "$tmp/n.ipynb" "key = \"AKIA$(printf 'A%.0s' {1..16})\"")"
+expect 0 secret-guard.sh "clean notebook"     "$(notebook_call "$tmp/n.ipynb" 'print(1)')"
 
 # --- readonly-guard ---------------------------------------------------------
 expect 0 readonly-guard.sh "git diff"              "$(bash_call 'git diff main...HEAD')"

@@ -22,7 +22,17 @@ grep -qE 'git[^;&|]*push[^;&|]*[ :](main|master)( |$)' <<<"$cmd" && block "pushi
 grep -qE 'git[^;&|]*commit[^;&|]*--no-verify' <<<"$cmd" && block "--no-verify skips the checks. Fix what they catch instead."
 
 if grep -qE '(^|[;&| ])git[^;&|]* commit( |$)' <<<"$cmd"; then
-  branch="$(git -C "${cwd:-.}" branch --show-current 2>/dev/null || true)"
+  # Check the repo the commit lands in: `git -C <path>` overrides the session's folder.
+  dir="${cwd:-.}"
+  cpath="$(grep -oE 'git +-C +[^ ;&|]+' <<<"$cmd" | head -1 | sed -E 's/^git +-C +//; s/^["'\'']//; s/["'\'']$//' || true)"
+  if [ -n "$cpath" ]; then
+    case "$cpath" in
+      /*) dir="$cpath" ;;
+      "~"*) dir="$HOME${cpath#\~}" ;;
+      *) dir="$dir/$cpath" ;;
+    esac
+  fi
+  branch="$(git -C "$dir" branch --show-current 2>/dev/null || true)"
   case "$branch" in
     main | master) block "you're on $branch. Create a branch first: git switch -c <name>." ;;
   esac

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# PreToolUse(Edit|Write|MultiEdit|Bash): block writing anything that looks like a
-# secret into a file, a commit message or a command.
+# PreToolUse(Edit|Write|MultiEdit|NotebookEdit|Bash): block writing anything that
+# looks like a secret into a file, a notebook cell, a commit message or a command.
 # Blocking = exit 2; the stderr message is shown to Claude.
 
 set -euo pipefail
 
 input="$(cat)"
-text="$(jq -r '[.tool_input.content, .tool_input.new_string, .tool_input.command, (.tool_input.edits // [] | .[].new_string)] | map(select(. != null)) | join("\n")' <<<"$input")"
+text="$(jq -r '[.tool_input.content, .tool_input.new_string, .tool_input.new_source, .tool_input.command, (.tool_input.edits // [] | .[].new_string)] | map(select(. != null)) | join("\n")' <<<"$input")"
 [ -z "$text" ] && exit 0
 
 patterns=(
